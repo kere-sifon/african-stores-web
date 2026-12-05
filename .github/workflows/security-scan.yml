@@ -1,0 +1,22 @@
+# censcan: the only security scanning in this repo. All logic, tools and policy live in
+# kere-sifon/censcan; tune per repo with .scan-profile.yml. Deploys go through Vercel from main,
+# which only takes merges from develop; require "censcan / report" on both branches.
+name: security-scan
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # censcan's upload to ci-triage (OIDC)
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  censcan:
+    uses: kere-sifon/censcan/.github/workflows/scan.yml@main
